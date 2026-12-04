@@ -1,4 +1,5 @@
 import tkinter as tk
+from ..theme import colors
 
 
 class ToolTip:
@@ -23,7 +24,7 @@ class ToolTip:
         self._tip = tk.Toplevel(self.widget)
         self._tip.wm_overrideredirect(True)
         self._tip.wm_geometry(f"+{x}+{y}")
-        tk.Label(self._tip, text=self.text, justify="left", background="#ffffe8", relief="solid",
+        tk.Label(self._tip, text=self.text, justify="left", background=colors.tooltip_bg, foreground=colors.tooltip_fg, relief="solid",
                  borderwidth=1, wraplength=320, padx=6, pady=3, font=("TkDefaultFont", 9)).pack()
 
     def _hide(self, _event=None):

@@ -5,6 +5,7 @@ import tkinter as tk
 from tkinter import ttk
 from typing import List, Optional
 
+from ..theme import colors
 from ...core.exceptions import ValidationError
 from ...visualization import PALETTES, PLOT_TYPES, PlotSpec, StyleOptions, get_plot, render, render_grid
 from ..widgets import FigureView, ParamForm, ScrollableFrame, ToolTip, open_figure_window
@@ -30,7 +31,7 @@ class VisualizationPage(BasePage):
                              state="readonly", height=20)
         combo.pack(fill="x")
         combo.bind("<<ComboboxSelected>>", lambda e: self._build_form())
-        self.desc = ttk.Label(box, wraplength=320, foreground="#555", justify="left")
+        self.desc = ttk.Label(box, wraplength=320, foreground=colors.muted, justify="left")
         self.desc.pack(fill="x", pady=(6, 6))
         self.form_holder = ttk.Frame(box)
         self.form_holder.pack(fill="x")
@@ -65,7 +66,7 @@ class VisualizationPage(BasePage):
 
         panel = ttk.LabelFrame(body, text="Çoklu panel", padding=8)
         panel.pack(fill="x", padx=4, pady=4)
-        ttk.Label(panel, text="Birden fazla grafiği tek figürde karşılaştırın.", foreground="#555").pack(anchor="w")
+        ttk.Label(panel, text="Birden fazla grafiği tek figürde karşılaştırın.", foreground=colors.muted).pack(anchor="w")
         self.panel_list = tk.Listbox(panel, height=5)
         self.panel_list.pack(fill="x", pady=4)
         row = ttk.Frame(panel)

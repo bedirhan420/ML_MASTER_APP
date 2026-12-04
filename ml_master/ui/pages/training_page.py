@@ -5,6 +5,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from typing import Optional
 
+from ..theme import colors
 from ...core.exceptions import ValidationError
 from ...models import SCALERS, ClusterService, ModelSpec, Task, TrainConfig, Trainer, save_bundle
 from ..widgets import DataTable, FigureView, ParamForm, ScrollableFrame, ToolTip
@@ -39,9 +40,9 @@ class TrainingPage(BasePage):
         self.model_combo = ttk.Combobox(box, textvariable=self.model_var, state="readonly", height=20)
         self.model_combo.pack(fill="x", pady=(6, 2))
         self.model_combo.bind("<<ComboboxSelected>>", lambda e: self._on_model_change())
-        self.model_desc = ttk.Label(box, wraplength=360, foreground="#555", justify="left")
+        self.model_desc = ttk.Label(box, wraplength=360, foreground=colors.muted, justify="left")
         self.model_desc.pack(fill="x")
-        self.missing_libs = ttk.Label(box, wraplength=360, foreground="#999", justify="left")
+        self.missing_libs = ttk.Label(box, wraplength=360, foreground=colors.muted, justify="left")
         self.missing_libs.pack(fill="x")
 
         # Veri -----------------------------------------------------------
@@ -60,7 +61,7 @@ class TrainingPage(BasePage):
         self.x_list.pack(side="left", fill="both", expand=True)
         sb.pack(side="right", fill="y")
         self.x_list.bind("<<ListboxSelect>>", lambda e: self._update_x_count())
-        self.x_count = ttk.Label(box, foreground="#555")
+        self.x_count = ttk.Label(box, foreground=colors.muted)
         self.x_count.pack(anchor="w")
         self.y_frame = ttk.Frame(box)
         self.y_frame.pack(fill="x", pady=(4, 0))
@@ -69,7 +70,7 @@ class TrainingPage(BasePage):
         self.y_combo = ttk.Combobox(self.y_frame, textvariable=self.y_var, state="readonly")
         self.y_combo.pack(side="left", fill="x", expand=True, padx=(8, 0))
         self.data_hint = ttk.Label(box, text="Kategorik X sütunları otomatik one-hot kodlanır, eksik değerler "
-                                             "medyanla doldurulur.", wraplength=360, foreground="#777")
+                                             "medyanla doldurulur.", wraplength=360, foreground=colors.muted)
         self.data_hint.pack(anchor="w", pady=(4, 0))
 
         # Ön işleme ve doğrulama -----------------------------------------
@@ -212,12 +213,12 @@ class TrainingPage(BasePage):
             self.tuning_form = ParamForm(self.params_holder, spec.tuning, self.df if self.store.has_data else None)
             self.tuning_form.pack(fill="x")
             ttk.Label(self.params_holder, text="Aranmayan parametreler varsayılan değerleriyle kullanılır.",
-                      foreground="#777").pack(anchor="w", pady=(4, 0))
+                      foreground=colors.muted).pack(anchor="w", pady=(4, 0))
         elif spec.params:
             self.manual_form = ParamForm(self.params_holder, spec.params, self.df if self.store.has_data else None)
             self.manual_form.pack(fill="x")
         else:
-            ttk.Label(self.params_holder, text="Bu modelin ayarlanacak parametresi yok.", foreground="#777").pack(anchor="w")
+            ttk.Label(self.params_holder, text="Bu modelin ayarlanacak parametresi yok.", foreground=colors.muted).pack(anchor="w")
 
     def _select_x(self, select: bool):
         if select:

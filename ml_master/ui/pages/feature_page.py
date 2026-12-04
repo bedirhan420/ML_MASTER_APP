@@ -9,6 +9,7 @@ import tkinter as tk
 from tkinter import ttk
 from typing import Optional
 
+from ..theme import colors
 from ...feature_engineering import FeatureOperation, by_category, get
 from ..widgets import DataTable, ParamForm, ScrollableFrame
 from .base_page import BasePage
@@ -42,7 +43,7 @@ class FeaturePage(BasePage):
         body = self.form_area.body
         self.op_title = ttk.Label(body, text="Soldan bir işlem seçin.", font=("TkDefaultFont", 11, "bold"))
         self.op_title.pack(anchor="w", padx=6, pady=(4, 2))
-        self.op_desc = ttk.Label(body, text="", wraplength=350, foreground="#555", justify="left")
+        self.op_desc = ttk.Label(body, text="", wraplength=350, foreground=colors.muted, justify="left")
         self.op_desc.pack(anchor="w", padx=6, pady=(0, 8))
         self.form_holder = ttk.Frame(body)
         self.form_holder.pack(fill="x", padx=6)
@@ -129,11 +130,11 @@ class FeaturePage(BasePage):
         self.table.show(shown.head(PREVIEW_ROWS), note="(önizleme, veri değişmedi)")
         if new_cols:
             stats = result[new_cols[0]]
-            self.message.configure(foreground="#333", text=(
+            self.message.configure(foreground=colors.text, text=(
                 f"Önizleme: {len(new_cols)} yeni sütun. '{new_cols[0]}' → tip {stats.dtype}, "
                 f"{stats.isna().sum():,} boş, {stats.nunique():,} farklı değer."))
         else:
-            self.message.configure(foreground="#333", text=f"Önizleme: {len(self.df) - len(result):,} satır silinecek.")
+            self.message.configure(foreground=colors.text, text=f"Önizleme: {len(self.df) - len(result):,} satır silinecek.")
 
     def _apply(self):
         result = self.ctx.guard(self._compute)
@@ -144,5 +145,5 @@ class FeaturePage(BasePage):
                                                      if new_cols else f"{len(self.df) - len(result)} satır silindi")
         self.store.update(result, description)
         self._name_edited = False
-        self.message.configure(foreground="#1b7f3b", text=f"Uygulandı. {description}")
+        self.message.configure(foreground=colors.success, text=f"Uygulandı. {description}")
         self.ctx.set_status(description)

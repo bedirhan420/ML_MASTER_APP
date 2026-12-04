@@ -11,6 +11,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 import pandas as pd
 
+from ..theme import colors
 from ...core.exceptions import ValidationError
 from ...utils.columns import filter_columns
 from ...utils.params import Kind, Param, convert_value, is_visible
@@ -156,7 +157,7 @@ class _RowsField(_Field):
         header = ttk.Frame(frame)
         header.pack(fill="x")
         for key, title, width in self.param.fields:
-            ttk.Label(header, text=title, width=width, foreground="#555").pack(side="left", padx=1)
+            ttk.Label(header, text=title, width=width, foreground=colors.muted).pack(side="left", padx=1)
         self.rows_frame = ttk.Frame(frame)
         self.rows_frame.pack(fill="x")
         ttk.Button(frame, text="+ Satır ekle", command=self.add_row).pack(anchor="w", pady=(3, 0))
@@ -196,7 +197,7 @@ class _MappingField(_Field):
         self.frame = ttk.Frame(parent)
         self.vars: Dict[Any, tk.StringVar] = {}
         self._source = None
-        ttk.Label(self.frame, text="Önce sütun seçin.", foreground="#777").pack(anchor="w")
+        ttk.Label(self.frame, text="Önce sütun seçin.", foreground=colors.muted).pack(anchor="w")
         return self.frame
 
     def refresh(self, column: Optional[str]):
@@ -207,12 +208,12 @@ class _MappingField(_Field):
             child.destroy()
         self.vars.clear()
         if not column or self.form.df is None:
-            ttk.Label(self.frame, text="Önce sütun seçin.", foreground="#777").pack(anchor="w")
+            ttk.Label(self.frame, text="Önce sütun seçin.", foreground=colors.muted).pack(anchor="w")
             return
         values = self.form.df[column].dropna().unique()
         if len(values) > MAPPING_LIMIT:
             ttk.Label(self.frame, text=f"{len(values)} farklı değer var; elle eşleme için çok fazla.",
-                      foreground="#b00").pack(anchor="w")
+                      foreground=colors.error).pack(anchor="w")
             return
         grid = ttk.Frame(self.frame)
         grid.pack(anchor="w")

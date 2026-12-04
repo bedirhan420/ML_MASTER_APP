@@ -7,6 +7,7 @@ from typing import Callable, Optional
 
 import pandas as pd
 
+from ..theme import colors
 from ...preprocessing import analysis, cleaning
 from ...preprocessing.query import AGGREGATIONS, GROUP_FILTER, OPERATORS, Query, run_query
 from ...utils.params import ColumnFilter, Kind, Param
@@ -35,7 +36,7 @@ class PreprocessingPage(BasePage):
         self._build_query_section(body)
         ttk.Label(body, text="İpucu: sütun başlığına sağ tıklayarak sütun işlemlerini açın. "
                              "Satır seçip Delete ile silebilirsiniz.",
-                  wraplength=270, foreground="#666").pack(fill="x", padx=4, pady=8)
+                  wraplength=270, foreground=colors.muted).pack(fill="x", padx=4, pady=8)
         self._view_key = "head"
         self._query_result: Optional[pd.DataFrame] = None
 

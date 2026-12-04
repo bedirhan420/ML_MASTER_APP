@@ -8,6 +8,7 @@ from typing import Optional
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
+from ..theme import colors
 
 
 class FigureView(ttk.Frame):
@@ -18,7 +19,7 @@ class FigureView(ttk.Frame):
         self.figure: Optional[Figure] = None
         self._canvas: Optional[FigureCanvasTkAgg] = None
         self._toolbar = None
-        self._placeholder = ttk.Label(self, text=placeholder, foreground="#888", anchor="center")
+        self._placeholder = ttk.Label(self, text=placeholder, foreground=colors.muted, anchor="center")
         self._placeholder.pack(fill="both", expand=True)
 
     def set_figure(self, figure: Figure) -> None:

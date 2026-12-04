@@ -8,6 +8,7 @@ import pandas as pd
 import seaborn as sns
 from matplotlib.figure import Figure
 
+from ..theme import colors
 from ...hypothesis import HypothesisTester
 from ...utils.columns import is_categorical
 from ..widgets import FigureView
@@ -40,7 +41,7 @@ class HypothesisPage(BasePage):
         ttk.Combobox(top, textvariable=self.alpha, values=["0.01", "0.05", "0.10"], state="readonly",
                      width=8).grid(row=2, column=1, sticky="w", padx=6, pady=2)
         ttk.Button(top, text="Testi çalıştır", command=self._run).grid(row=3, column=1, sticky="w", padx=6, pady=6)
-        ttk.Label(top, text=GUIDE, foreground="#555", justify="left").grid(row=0, column=2, rowspan=4,
+        ttk.Label(top, text=GUIDE, foreground=colors.muted, justify="left").grid(row=0, column=2, rowspan=4,
                                                                            sticky="nw", padx=(30, 0))
 
         paned = ttk.PanedWindow(self.content, orient="horizontal")

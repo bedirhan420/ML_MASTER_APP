@@ -7,6 +7,7 @@ from typing import Callable, List, Optional
 
 import numpy as np
 import pandas as pd
+from ..theme import colors
 
 DEFAULT_ROW_LIMIT = 1000
 
@@ -27,14 +28,14 @@ class DataTable(ttk.Frame):
         vsb = ttk.Scrollbar(self, orient="vertical", command=self.tree.yview)
         hsb = ttk.Scrollbar(self, orient="horizontal", command=self.tree.xview)
         self.tree.configure(yscrollcommand=vsb.set, xscrollcommand=hsb.set)
-        self.info = ttk.Label(self, foreground="#555")
+        self.info = ttk.Label(self, foreground=colors.muted)
         self.tree.grid(row=0, column=0, sticky="nsew")
         vsb.grid(row=0, column=1, sticky="ns")
         hsb.grid(row=1, column=0, sticky="ew")
         self.info.grid(row=2, column=0, columnspan=2, sticky="w", pady=(2, 0))
         self.rowconfigure(0, weight=1)
         self.columnconfigure(0, weight=1)
-        self.tree.tag_configure("odd", background="#f6f8fa")
+        self.tree.tag_configure("odd", background=colors.stripe)
         self._index_labels: List = []
         self._columns: List[str] = []
         self.on_heading_menu: Optional[Callable[[str, tk.Event], None]] = None

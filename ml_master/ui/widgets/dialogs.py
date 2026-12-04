@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional
 
 import pandas as pd
 
+from ..theme import colors
 from ...core.exceptions import ValidationError
 from ...utils.params import Param
 from .param_form import ParamForm
@@ -25,10 +26,10 @@ class FormDialog(tk.Toplevel):
         body = ttk.Frame(self, padding=14)
         body.pack(fill="both", expand=True)
         if intro:
-            ttk.Label(body, text=intro, wraplength=340, foreground="#444").pack(anchor="w", pady=(0, 10))
+            ttk.Label(body, text=intro, wraplength=340, foreground=colors.muted).pack(anchor="w", pady=(0, 10))
         self.form = ParamForm(body, params, df)
         self.form.pack(fill="x")
-        self.error = ttk.Label(body, foreground="#b00020", wraplength=340)
+        self.error = ttk.Label(body, foreground=colors.error, wraplength=340)
         self.error.pack(anchor="w", pady=(6, 0))
         buttons = ttk.Frame(body)
         buttons.pack(fill="x", pady=(8, 0))

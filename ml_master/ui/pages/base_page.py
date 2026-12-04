@@ -3,6 +3,7 @@ from __future__ import annotations
 import sys
 from tkinter import ttk
 
+from ..theme import colors
 from ...core import DataEvent
 from ..context import AppContext
 
@@ -22,7 +23,7 @@ class BasePage(ttk.Frame):
         self._stale = True
         self._empty = ttk.Label(self, text="Başlamak için Dosya > Veri aç ("
                                 f"{'Cmd' if sys.platform == 'darwin' else 'Ctrl'}+O) ile bir veri seti yükleyin.",
-                                foreground="#777", anchor="center", font=("TkDefaultFont", 11))
+                                foreground=colors.muted, anchor="center", font=("TkDefaultFont", 11))
         self.content = ttk.Frame(self)
         ctx.store.subscribe(self._on_data_event)
         self.build()

@@ -6,6 +6,7 @@ import sys
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
+from .theme import colors, init as init_theme
 from .. import __version__
 from ..core import DataEvent, DataEventKind, DataStore
 from ..models import build_registry
@@ -42,6 +43,7 @@ class MainWindow:
         root.geometry("1440x880" if sys.platform == "darwin" else "1320x820")
         root.minsize(1000, 640)
         self._setup_style()
+        init_theme(root)
 
         self.store = DataStore()
         self.ctx = AppContext(root, self.store, build_registry(), self.set_status, self.set_busy)
@@ -68,7 +70,6 @@ class MainWindow:
             style.theme_use("clam")
         style.configure("Accent.TButton", font=("TkDefaultFont", 10, "bold"))
         style.configure("Treeview", rowheight=22)
-        style.configure("Status.TLabel", foreground="#333")
 
     def _build_menu(self):
         menubar = tk.Menu(self.root)
@@ -99,7 +100,7 @@ class MainWindow:
         self.save_btn.pack(side="left", padx=4)
         self.undo_btn = ttk.Button(bar, text="Geri al", command=self.undo, state="disabled")
         self.undo_btn.pack(side="left")
-        self.data_label = ttk.Label(bar, foreground="#555")
+        self.data_label = ttk.Label(bar, foreground=colors.muted)
         self.data_label.pack(side="right")
 
     def _build_statusbar(self):
