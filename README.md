@@ -1,162 +1,169 @@
-# ML_MASTER_APP
+# ML Master 2.0
 
-### This project consists of 5 stages:
+Tablo verisi için masaüstü analiz aracı: veri hazırlama, özellik mühendisliği, hipotez testleri,
+görselleştirme ve model eğitimi tek pencerede.
 
-## 1) Data Preprocessing
+## Kurulum ve çalıştırma
 
-![data_preprocessing](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/data_preprocessing.png?raw=true)
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python main.py
+```
 
-After uploading a CSV file, you can:
+Tkinter Python ile gelir. Linux'ta eksikse: `sudo apt install python3-tk`.
+XGBoost, CatBoost ve TabPFN isteğe bağlıdır; kuruluysa model listesinde görünür.
 
-- View the first 5 rows
-- View the columns
-- View the shape
-- View statistical information
-- View and fill missing (null) values
-- View unique values and their counts
-- View data types
-- View the correlation matrix
-- Perform outlier removal
-- In addition to these, you can also perform sorting, grouping, and filtering operations.
+Testler: `pip install pytest && pytest`
 
-## 2) Feature Engineering
+## Masaüstü uygulaması (Mac / Windows)
 
-![feature_engineering](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/feature_engineering.png?raw=true)
+Uygulama, Python kurulumu gerektirmeyen bağımsız bir program olarak paketlenebilir.
+PyInstaller başka işletim sistemi için derleme yapamaz; her sürüm kendi sisteminde derlenir.
 
-On this page, the following feature engineering operations can be performed:
+### Yöntem 1: GitHub Actions (önerilen, Mac ve Windows bilgisayar gerekmez)
 
-- Mathematical operations
-- Logarithms
-- Comparison with numbers
-- Column comparison
-- Date extraction
-- Shift
-- Modulus calculation
-- As a result of these operations, new columns are added to the dataset.
+1. Projeyi bir GitHub deposuna yükleyin.
+2. **Actions > Masaüstü uygulamasını derle > Run workflow** ile çalıştırın.
+3. 10-15 dakika sonra çalışmanın sayfasındaki *Artifacts* bölümünden indirin:
+   - `ML-Master-macOS-arm64` → Apple Silicon (M1-M4) için `.dmg`
+   - `ML-Master-macOS-x86_64` → Intel Mac için `.dmg`
+   - `ML-Master-Windows` → kurulum sihirbazı (`Setup.exe`) ve taşınabilir `.zip`
 
-## 3) Hypothesis Testing
+`v2.0.0` gibi bir etiket gönderirseniz (`git tag v2.0.0 && git push --tags`) dosyalar otomatik
+olarak bir GitHub Release'e eklenir.
 
-On this page, the hypothesis testing automation provides an automated solution for analyzing datasets and performing statistical tests based on the properties of selected columns. It determines the appropriate test type based on the column data and executes the test automatically.
+### Yöntem 2: Kendi bilgisayarınızda
 
-Supported Statistical Tests:
+```bash
+# macOS
+./packaging/build_mac.sh
+# -> dist/ML Master.app ve dist/ML-Master-<sürüm>-macOS-<mimari>.dmg
+```
 
-- Pearson Correlation Test
-- Spearman Correlation Test
-- Chi-Square Test
-- Independent T-Test
-- Mann-Whitney U Test
-- ANOVA (Analysis of Variance)
-- A/B Test
+```powershell
+# Windows (PowerShell)
+powershell -ExecutionPolicy Bypass -File packaging\build_windows.ps1
+# -> dist\ML Master\ML Master.exe, taşınabilir zip
+#    Inno Setup 6 kuruluysa ayrıca Setup.exe
+```
 
+XGBoost / CatBoost / TabPFN'i pakete dahil etmek için önce kurun, sonra derlemeden önce
+`ML_MASTER_EXTRAS=1` ortam değişkenini ayarlayın. TabPFN, PyTorch nedeniyle paketi ~1 GB büyütür.
 
-Features:
+### İlk açılışta güvenlik uyarısı
 
-- Automated Test Selection: Determines the appropriate statistical test based on the types of selected columns (numerical or categorical) and their distributions.
+Uygulama imzasız olduğu için:
+- **macOS:** "geliştirici doğrulanamadı" uyarısı çıkar. Uygulamaya sağ tıklayıp **Aç** deyin
+  (ya da Sistem Ayarları > Gizlilik ve Güvenlik > **Yine de aç**). Bir kez yapmanız yeterli.
+- **Windows:** SmartScreen "Windows bilgisayarınızı korudu" der. **Ek bilgi > Yine de çalıştır**.
 
-- Normallity Check: Applies the Shapiro-Wilk test to check for normality of numerical data.
+Bu uyarıları kaldırmak için kod imzalama gerekir: macOS'ta Apple Developer hesabı (yıllık
+ücretli) ile imzalama + notarization, Windows'ta bir kod imzalama sertifikası.
 
-- Test Execution: Performs the identified test and returns the test statistic and p-value.
+### Notlar
+- Paket boyutu ~200-250 MB (pandas, scikit-learn, scipy, matplotlib dahil).
+- İlk açılış, matplotlib yazı tipi önbelleği oluşturulduğu için birkaç saniye uzun sürer.
+- Hatalar `Yardım > Günlük dosyası` menüsünde gösterilen dosyaya yazılır.
+- `"ML Master" --selftest` arayüz açmadan paketin bütünlüğünü kontrol eder (CI bunu kullanır).
 
-- Dynamic Columns: Users can select any two columns from the dataset for analysis.
+## Klasör yapısı
 
-Example Usages:
+```
+main.py                        # başlatıcı
+assets/                        # uygulama simgeleri (png, ico, icns)
+packaging/                     # PyInstaller tanımı, Mac/Windows derleme betikleri, Inno Setup
+.github/workflows/             # Mac + Windows otomatik derleme
+ml_master/
+├── app.py                     # giriş noktası (--selftest dahil)
+├── core/                      # DataStore (Observer + geri alma), hata tipleri
+├── utils/                     # Param tanımları, sütun tipi yardımcıları
+├── preprocessing/             # dosya okuma/yazma, temizlik, inceleme görünümleri, sorgu
+├── feature_engineering/       # FeatureOperation tabanı + 31 operasyon + kayıt tablosu
+├── hypothesis/                # otomatik test seçimi ve etki büyüklüğü
+├── visualization/             # PlotType tabanı + 18 grafik tipi + çoklu panel
+├── models/                    # ModelSpec katalogu, Trainer, kümeleme, metrikler, teşhis grafikleri
+└── ui/
+    ├── main_window.py         # menü, sekmeler, durum çubuğu
+    ├── context.py             # sayfalara enjekte edilen servisler, arka plan görevleri
+    ├── pages/                 # her sekme bir sınıf
+    └── widgets/               # ParamForm, DataTable, FigureView, diyaloglar
+```
 
-ANOVA:
-![anova](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/anova.png?raw=true)
+İş mantığı katmanları (`core`, `preprocessing`, `feature_engineering`, `hypothesis`,
+`visualization`, `models`) Tkinter'a bağımlı değildir; ayrı olarak test edilebilir ve
+başka bir arayüzden (ör. web) kullanılabilir.
 
-CHI SQUARE:
-![ki_kare](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/ki_kare.png?raw=true)
+## Tasarım desenleri
 
-## 4) Data Visualization
+| Desen | Nerede | Neden |
+|---|---|---|
+| Observer | `DataStore.subscribe` | Veri değişince tüm sekmeler kendini günceller. |
+| Memento | `DataStore` geçmişi | Her işlem geri alınabilir (Ctrl+Z). |
+| Strategy | `FeatureOperation`, `PlotType`, temizlik/ölçekleme tabloları | Her yöntem kendi sınıfında; birbirini etkilemez. |
+| Template Method | `FeatureOperation.apply` | Ad kontrolü ve kopyalama ortak, hesaplama alt sınıfta. |
+| Factory + Registry | `ModelSpec.factory`, `ModelRegistry`, operasyon ve grafik kayıtları | Yeni model/grafik/operasyon eklemek için UI'a dokunmak gerekmez. |
+| Bildirimsel form (`Param`) | `ParamForm` | Formlar parametre tanımından otomatik üretilir. |
+| MVP benzeri ayrım | `ui/pages` ↔ servisler | Sayfalar sadece girdi toplar ve sonucu gösterir. |
+| Bağımlılık enjeksiyonu | `AppContext` | Sayfalar global durum yerine bağlam nesnesini kullanır. |
 
-![data_visualization](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/data_visualization.png?raw=true)
+## Genişletme
 
-On this page, you can visualize the data with the following types of charts:
+**Yeni özellik mühendisliği işlemi**: `feature_engineering/operations.py` içinde
+`FeatureOperation`'dan türetin, `params`, `compute` ve isteğe bağlı `suggest_name` yazın,
+`registry.py` listesine ekleyin.
 
-1. **Bar Chart**
-   - One Parameter
-     - ![bar1](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/bar1.png?raw=true)
-   - Two Parameters
-     - ![bar2](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/bar2.png?raw=true)
+**Yeni grafik**: `visualization/plots.py` içinde `PlotType`'tan türetin, `service.py` içindeki
+`PLOT_TYPES` listesine ekleyin.
 
-2. **Horizontal Bar Chart**
-   - One Parameter
-     - ![horbar1](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/horbar1.png?raw=true)
-   - Two Parameters
-     - ![horbar2](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/horbar2.png?raw=true)
+**Yeni model**: `models/catalog.py` içinde bir `ModelSpec` kaydedin. `params` elle giriş formunu,
+`tuning` hiperparametre arama ızgarasını tanımlar.
 
-3. **Line Plot**
-   - Without Hue
-     - ![line1](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/line1.png?raw=true)
-   - With Hue
-     - ![line2](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/line2.png?raw=true)
+## Kaydedilen modeli kullanma
 
-5. **Box Plot**
-   - One Parameter
-     - ![box1](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/box1.png?raw=true)
-   - Two Paramater Without Hue
-     - ![box2](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/box2.png?raw=true)
-   - Two Paramater With Hue
-     - ![box3](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/box3.png?raw=true)
+Kaydedilen dosya; eksik değer doldurucu, ölçekleyici, one-hot kodlayıcı, model ve sınıf
+etiketlerini birlikte içerir. Ham veriyle doğrudan tahmin yapılabilir:
 
-6. **Pie Chart**
-   - ![pie](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/pie_chart.png?raw=true)
+```python
+import joblib, pandas as pd
+bundle = joblib.load("model.joblib")          # ml_master paketi import edilebilir olmalı
+predictions = bundle.predict(pd.read_csv("yeni_veri.csv"))
+```
 
-7. **Pairplot**
-   - ![pairplot](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/pairplot.png?raw=true)
+## Eski sürüme göre değişiklikler
 
-8. **Scatter Plot**
-  - Without Hue
-     - ![scatter1](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/scatter1.png?raw=true)
-  - With Hue
-     - ![scatter2](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/scatter2.png?raw=true)
+### Düzeltilen hatalar
+- Kayan pencere (rolling) işlemine yanlışlıkla gömülmüş binning kodu her çalıştırmada hata veriyordu.
+- Sorguda `=` operatörü sözlükte yoktu (`KeyError`); filtre sadece gruplama seçiliyken çalışıyordu ve
+  sorgu sonucu veriyi kalıcı olarak değiştiriyordu.
+- Polinom regresyon ve KNN elbow tanımsız `x_df_scaled` değişkeni yüzünden çöküyordu.
+- TabPFN listede vardı ama hiç oluşturulmuyordu.
+- `RandomizedSearchCV`'ye `param_grid` verildiği için randomized arama hiç çalışmıyordu.
+- Kaydedilen model ölçekleyiciyi içermiyordu; yeni veride yanlış tahmin üretiyordu. Artık tüm
+  ön işleme adımları pipeline içinde.
+- Kümeleme grafiği DataFrame'i NumPy gibi dilimlediği için hata veriyordu; 2'den fazla özellikte
+  PCA ile çiziliyor.
+- Hipotez testinde sütunlar ayrı ayrı `dropna` edildiği için Pearson/Spearman uzunluk uyuşmazlığı
+  veriyordu. Kolmogorov-Smirnov veriyi standartlaştırmadan normal dağılımla kıyaslıyordu.
+- Yatay bar grafiği yanlış değişkeni okuyordu (`bar_type_var`).
+- Sayfa her açıldığında widget'lar yeniden oluşturulup üst üste biniyordu (bellek sızıntısı).
+- `tk.simpledialog` import edilmeden kullanılıyordu.
+- `fillna(inplace=True)` zincirleme kullanımı yeni pandas sürümlerinde etkisizdi.
+- Lojistik regresyon ROC kodu regresyon grafik fonksiyonunda kaldığı için hiç çalışmıyordu.
+- Sınıflandırma grafiklerinde sınıf sayısı tüm veriden, ikili matris test setinden alındığı için
+  test setinde eksik sınıf olduğunda ROC döngüsü indeks hatası veriyordu.
 
-9. **Histogram**
-   - Without Hue
-     - ![hist1](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/hist1.png?raw=true)
-  - With Hue
-     - ![hist2](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/hist2.png?raw=true)
-
-10. **Heatmap**
-   - ![heatmap](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/heatmap.png?raw=true)
-
-## 5) Model Training
-
-On this page, under three main categories, the following algorithms are available:
-
-- **Regression:**
-  - Linear Regression
-  - Polynomial Regression
-  - Logistic Regression
-  - Support Vector Regression (SVR)
-  - Decision Tree Regressor
-  - Random Forest Regressor 
-  - TabPFN Regressor
-
-- **Classification:**
-  - K-Nearest Neighbors (KNN) Classifier
-  - Support Vector Classifier (SVC)
-  - Naive Bayes Classifier
-  - Decision Tree Classifier
-  - Random Forest Classifier
-  - XGBoost Classifier
-  - CatBoost Classifier
-  - Gradient Boosting Classifier
-  - TabPFN Classifier
-
-- **Clustering:**
-  - K-Means Clustering
-  - Agglomerative Clustering
-  - DBSCAN
-  - Dendrogram
-
-### Example: XGBoost Algorithm on the Iris Dataset
-
-1. Choose the classification model type and the `XGBClassifier` algorithm. Define the X and y columns and specify the test size.
-   ![model1](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/model1.png?raw=true)
-
-2. Click the "Fit" button and wait. After the model training is completed, view the analysis graphics of the model.
-   ![model2](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/model3.png?raw=true)
-
-3. When you close the chart tab, view the model metrics digitally and save the model if desired.
-   ![model3](https://github.com/bedirhan420/ML_MASTER_APP/blob/main/IMAGES/model2.png?raw=true)
+### Yeni özellikler
+- **MLP** (sınıflandırma ve regresyon): katman yapısı, aktivasyon, optimizasyon, öğrenme oranı,
+  L2, batch, epoch, erken durdurma. Öğrenme eğrisi grafiği ve hiperparametre araması dahil.
+- Geri alma (son 15 işlem), sekmeler, durum çubuğu, klavye kısayolları.
+- Eğitim arka planda çalışır; arayüz donmaz.
+- Ölçekleyici seçimi (Standard / MinMax / Robust / yok).
+- Çapraz doğrulamada fold dışı tahminlerle teşhis grafikleri.
+- KNN için CV ile k araması, kümelemede silhouette ile otomatik k.
+- Eğitim sonrası tahminleri veya küme etiketlerini veriye sütun olarak ekleme.
+- Özellik mühendisliğinde önizleme, otomatik sütun adı ve 31 işlem (encoding çeşitleri,
+  Box-Cox/Yeo-Johnson, qcut, grup istatistiği, metin işlemleri, tarih farkı vb.).
+- Görselleştirmede 18 grafik tipi, palet, örnekleme, log eksen, PNG/SVG/PDF kaydetme ve çoklu panel.
+- Hipotez testlerinde etki büyüklüğü (r, Cramér's V, Cohen's d, η²) ve eşit olmayan varyanslı
+  ANOVA (Alexander-Govern).

@@ -1,22 +1,18 @@
-# GUI
-tk               
+pandas>=2.0
+numpy>=1.24
+scipy>=1.10
+scikit-learn>=1.3
+matplotlib>=3.7
+seaborn>=0.13
+joblib>=1.3
+openpyxl>=3.1        # .xlsx okuma/yazma
 
-# Plotting
-matplotlib>=3.7.0
-seaborn>=0.12.2
+# İsteğe bağlı modeller (kurulu değilse arayüzde gizlenir)
+# xgboost>=2.0
+# catboost>=1.2
+# tabpfn>=2.0
+# statsmodels        # regresyon grafiğinde LOWESS seçeneği için
+# pyarrow            # .parquet dosyaları için
 
-# Data manipulation
-pandas>=1.5.3
-numpy>=1.23.5
-scipy>=1.10.1
-
-# Machine learning models
-scikit-learn>=1.2.2
-xgboost>=1.7.6
-catboost>=1.2.2
-
-# Model saving
-joblib>=1.2.0
-
-# TabPFN
-tabpfn>=0.1.10 
+# Geliştirme
+# pytest

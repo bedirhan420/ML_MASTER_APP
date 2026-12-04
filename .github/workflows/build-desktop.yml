@@ -1,0 +1,80 @@
+name: Masaüstü uygulamasını derle
+
+# Elle çalıştırma (Actions sekmesi > Run workflow) ya da "v2.0.0" gibi bir etiket gönderildiğinde.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15          # Apple Silicon (M1/M2/M3/M4)
+            name: macOS-arm64
+          - os: macos-15-intel    # Intel Mac
+            name: macOS-x86_64
+          - os: windows-latest
+            name: Windows
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.name }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Testler
+        run: |
+          python -m pip install -r requirements.txt pytest
+          python -m pytest -q
+
+      - name: Derle (macOS)
+        if: runner.os == 'macOS'
+        run: ./packaging/build_mac.sh
+
+      - name: Derle (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./packaging/build_windows.ps1
+
+      - name: Paketlenmiş uygulamayı doğrula
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            APP="dist/ML Master.app/Contents/MacOS/ML Master"
+          else
+            APP="dist/ML Master/ML Master.exe"
+          fi
+          "$APP" --selftest || { cat selftest_error.log; exit 1; }
+          echo "Paket doğrulandı."
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ML-Master-${{ matrix.name }}
+          path: |
+            dist/*.dmg
+            dist/*.zip
+            dist/*Setup.exe
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: true
