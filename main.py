@@ -18,6 +18,7 @@ import scipy.stats as stats
 import scipy.cluster.hierarchy as sch
 from sklearn.model_selection import train_test_split,cross_val_score, KFold, StratifiedKFold,GridSearchCV,RandomizedSearchCV
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score, accuracy_score, f1_score, precision_score, recall_score,confusion_matrix,roc_curve, roc_auc_score, precision_recall_curve, auc
+from sklearn.pipeline import make_pipeline
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -2653,8 +2654,8 @@ class MLMasterApp:
         }
     
     def update_model_types(self,event=None):
-        model_types_dict = {"Reg":["Lineer Regresyon","Polinomal Regresyon","Ridge", "RidgeCV", "Lasso", "LassoCV", "ElasticNet", "ElasticNetCV","Lojistik Regresyon","SVR","Decision Tree Regressor","Random Forest Regressor","TabPFN Regressor"],
-                            "Class":["KNN Classifier","SVC","Naive Bayes Classifier","Decision Tree Classifier","Random Forest Classifier","XGB Classifier","CATBOOST Classifier","Gradiant Boost Classifier","TabPFN Classifier"],
+        model_types_dict = {"Reg":["Lineer Regresyon","Polinomal Regresyon","Ridge", "RidgeCV", "Lasso", "LassoCV", "ElasticNet", "ElasticNetCV","SVR","Decision Tree Regressor","Random Forest Regressor","TabPFN Regressor"],
+                            "Class":["Lojistik Regresyon","KNN Classifier","SVC","Naive Bayes Classifier","Decision Tree Classifier","Random Forest Classifier","XGB Classifier","CATBOOST Classifier","Gradiant Boost Classifier","TabPFN Classifier"],
                             "Clust":["KMEAN Cluster","Agglomerative Cluster","DBSCAN","Dendrogram"]} 
         selected_proccess_type = self.proccess_category_var.get()
 
@@ -2977,7 +2978,6 @@ class MLMasterApp:
             x_df = self.data[self.selected_x_columns]
             x_df = pd.get_dummies(x_df)
             self.feature_names = x_df.columns.to_list()
-            x_df_scaled = scaler.fit_transform(x_df)
 
             metrics = ""
             self.cluster_list = ["Agglomerative Cluster","KMEAN Cluster","Dendrogram","DBSCAN"]
@@ -3073,7 +3073,7 @@ class MLMasterApp:
                 param_mode = self.param_mode_var.get()
 
                 if param_mode == "tuning":
-                    metrics = self.perform_hyperparameter_tuning(x_df_scaled, y_df, model_type)
+                    metrics = self.perform_hyperparameter_tuning(x_df, y_df, model_type)
                 else: # Manuel Mod
                     self.model = None
                     if model_type == "Lineer Regresyon": self.model = LinearRegression()
@@ -3124,17 +3124,24 @@ class MLMasterApp:
 
                     if validation_method == "Outofsample":
                         test_size = float(self.test_size_entry.get()) / 100
-                        xtrain, xtest, ytrain, ytest = train_test_split(x_df_scaled, y_df, test_size=test_size, random_state=114)
-                        metrics = self.model_fit_metrics_helper(self.model, xtrain, xtest, ytrain, ytest, model_type, is_regression)
+                        xtrain, xtest, ytrain, ytest = train_test_split(x_df, y_df, test_size=test_size, random_state=114)
+                        xtrain_scaled = scaler.fit_transform(xtrain)
+                        xtest_scaled = scaler.transform(xtest)                        
+                        metrics = self.model_fit_metrics_helper(self.model, xtrain_scaled, xtest_scaled, ytrain, ytest, model_type, is_regression)
                     elif validation_method == "CrossValidation":
                         cv_folds = int(self.cv_folds_entry.get())
                         cv_strategy = KFold(n_splits=cv_folds, shuffle=True, random_state=114) if is_regression else StratifiedKFold(n_splits=cv_folds, shuffle=True, random_state=114)
                         scoring_metric = 'r2' if is_regression else 'accuracy'
-                        scores = cross_val_score(self.model, x_df_scaled, y_df, cv=cv_strategy, scoring=scoring_metric)
+                        
+                        pipeline_model = make_pipeline(StandardScaler(), self.model)
+                        
+                        scores = cross_val_score(pipeline_model, x_df, y_df, cv=cv_strategy, scoring=scoring_metric)
                         metrics = (f"Cross-Validation ({cv_folds}-Fold):\n"
                                 f"Ortalama {scoring_metric.upper()}: {scores.mean():.4f}\n"
                                 f"Standart Sapma: {scores.std():.4f}")
-                        self.model.fit(x_df_scaled, y_df)
+                        
+                        pipeline_model.fit(x_df, y_df)
+                        self.model = pipeline_model 
             
             self.status_label.grid_forget()
             info_text = f"Eğitim Tamamlandı!\nKümelendirme grafiğini inceleyebilirsiniz." if isCluster else f"Eğitim Tamamlandı!\n{metrics}"
