@@ -1,6 +1,7 @@
 """Ana pencere: menü, araç çubuğu, sekmeler ve durum çubuğu (composition root'un UI kısmı)."""
 from __future__ import annotations
 
+import importlib
 import os
 import sys
 import tkinter as tk
@@ -9,16 +10,18 @@ from tkinter import filedialog, messagebox, ttk
 from .theme import colors, init as init_theme
 from .. import __version__
 from ..core import DataEvent, DataEventKind, DataStore
-from ..models import build_registry
 from ..preprocessing.io import OPEN_FILETYPES, SAVE_FILETYPES, load_dataframe, save_dataframe
 from .context import AppContext
-from .pages.feature_page import FeaturePage
-from .pages.hypothesis_page import HypothesisPage
-from .pages.preprocessing_page import PreprocessingPage
-from .pages.training_page import TrainingPage
-from .pages.visualization_page import VisualizationPage
 
-PAGES = [PreprocessingPage, FeaturePage, HypothesisPage, VisualizationPage, TrainingPage]
+# (modül, sınıf, sekme başlığı). Sayfalar ilk açıldıklarında içe aktarılır; böylece
+# scikit-learn, seaborn gibi ağır kütüphaneler açılışı yavaşlatmaz.
+PAGES = [
+    ("preprocessing_page", "PreprocessingPage", "Veri Hazırlama"),
+    ("feature_page", "FeaturePage", "Özellik Mühendisliği"),
+    ("hypothesis_page", "HypothesisPage", "Hipotez Testleri"),
+    ("visualization_page", "VisualizationPage", "Görselleştirme"),
+    ("training_page", "TrainingPage", "Model Eğitimi"),
+]
 MOD = "Command" if sys.platform == "darwin" else "Control"
 MOD_LABEL = "Cmd" if sys.platform == "darwin" else "Ctrl"
 
@@ -46,20 +49,22 @@ class MainWindow:
         init_theme(root)
 
         self.store = DataStore()
-        self.ctx = AppContext(root, self.store, build_registry(), self.set_status, self.set_busy)
+        self.ctx = AppContext(root, self.store, self.set_status, self.set_busy)
         self.store.subscribe(self._on_data_event)
 
         self._build_menu()
         self._build_toolbar()
         self.notebook = ttk.Notebook(root)
         self.notebook.pack(fill="both", expand=True, padx=6)
-        self.pages = []
-        for page_cls in PAGES:
-            page = page_cls(self.notebook, self.ctx)
-            self.notebook.add(page, text=f"  {page.title}  ")
-            self.pages.append(page)
-        self.notebook.bind("<<NotebookTabChanged>>", self._on_tab_changed)
+        self.pages = [None] * len(PAGES)
+        self._holders = []
+        for _module, _cls, title in PAGES:
+            holder = ttk.Frame(self.notebook)
+            self.notebook.add(holder, text=f"  {title}  ")
+            self._holders.append(holder)
         self._build_statusbar()
+        self.page(0)  # açılış sekmesi hafif (yalnızca pandas)
+        self.notebook.bind("<<NotebookTabChanged>>", self._on_tab_changed)
         self._bind_shortcuts()
         self._update_data_label()
 
@@ -151,9 +156,23 @@ class MainWindow:
         if event.kind == DataEventKind.UNDONE:
             self.set_status(f"Geri alındı: {event.description}")
 
+    def page(self, index: int):
+        """Sayfayı gerekirse ilk kez oluşturur ve döner."""
+        if self.pages[index] is None:
+            module_name, class_name, _title = PAGES[index]
+            self.root.configure(cursor="watch")
+            self.root.update_idletasks()
+            try:
+                module = importlib.import_module(f".pages.{module_name}", __package__)
+                page = getattr(module, class_name)(self._holders[index], self.ctx)
+                page.pack(fill="both", expand=True)
+                self.pages[index] = page
+            finally:
+                self.root.configure(cursor="")
+        return self.pages[index]
+
     def _on_tab_changed(self, _event=None):
-        index = self.notebook.index(self.notebook.select())
-        self.pages[index].on_show()
+        self.page(self.notebook.index(self.notebook.select())).on_show()
 
     # ------------------------------------------------------------ eylemler
     def open_file(self):
@@ -165,7 +184,7 @@ class MainWindow:
             self.store.load(df, path)
             self.set_status(f"{os.path.basename(path)} yüklendi.")
             self.notebook.select(0)
-            self.pages[0].on_show()
+            self.page(0).on_show()
 
         self.ctx.run_async(lambda: load_dataframe(path), loaded, message="Dosya okunuyor…")
 

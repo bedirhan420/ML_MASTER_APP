@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(SPECPATH).parent
 sys.path.insert(0, str(ROOT))
 from ml_master import __version__ as VERSION  # noqa: E402
+from PyInstaller.utils.hooks import collect_submodules  # noqa: E402
 
 APP_NAME = "ML Master"
 INCLUDE_EXTRAS = os.environ.get("ML_MASTER_EXTRAS") == "1"
@@ -33,7 +34,9 @@ a = Analysis(
     [str(ROOT / "main.py")],
     pathex=[str(ROOT)],
     datas=[(str(ROOT / "assets"), "assets")],
-    hiddenimports=[
+    # Sekmeler ve bazı bileşenler açılışı hızlandırmak için dinamik yükleniyor;
+    # PyInstaller bunları kendisi göremediği için paketin tamamı açıkça ekleniyor.
+    hiddenimports=collect_submodules("ml_master") + [
         "matplotlib.backends.backend_tkagg",
         "sklearn.neural_network",
         "openpyxl",

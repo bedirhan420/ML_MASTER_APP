@@ -4,22 +4,29 @@ from __future__ import annotations
 import threading
 import tkinter as tk
 import traceback
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from queue import Empty, Queue
 from tkinter import messagebox
 from typing import Any, Callable, Optional
 
 from ..core import DataStore, MLMasterError
-from ..models import ModelRegistry
 
 
 @dataclass
 class AppContext:
     root: tk.Tk
     store: DataStore
-    registry: ModelRegistry
     set_status: Callable[[str], None]
     set_busy: Callable[[bool], None]
+    _registry: Any = field(default=None, repr=False)
+
+    @property
+    def registry(self):
+        """Model kataloğu scikit-learn'ü yükler; ilk ihtiyaç anında oluşturulur."""
+        if self._registry is None:
+            from ..models import build_registry
+            self._registry = build_registry()
+        return self._registry
 
     def run_async(self, work: Callable[[], Any], on_done: Callable[[Any], None],
                   on_error: Optional[Callable[[BaseException], None]] = None, message: str = "Çalışıyor…") -> None:

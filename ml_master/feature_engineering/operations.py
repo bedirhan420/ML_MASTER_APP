@@ -10,7 +10,6 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 import pandas as pd
-from scipy import stats
 
 from ..core.exceptions import ValidationError
 from ..utils.params import ColumnFilter, Kind, Param, parse_scalar
@@ -123,6 +122,7 @@ class PowerTransformOperation(FeatureOperation):
             valid = s.dropna()
             if method == "boxcox" and (valid <= 0).any():
                 raise ValidationError("Box-Cox için tüm değerler 0'dan büyük olmalı.")
+            from scipy import stats  # ağır modül; sadece burada gerekli
             func = stats.boxcox if method == "boxcox" else stats.yeojohnson
             transformed, _ = func(valid.values)
             df[output] = pd.Series(transformed, index=valid.index).reindex(df.index)
